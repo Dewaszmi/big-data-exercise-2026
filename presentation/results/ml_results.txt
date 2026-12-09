@@ -1,0 +1,141 @@
+Milestone 3 raw results (no narrative)
+
+=== column_roles ===
+column,dtype,role,description
+year,Int64,feature_baseline,calendar
+month,Int64,feature_baseline,calendar
+month_idx,Int64,key,""
+carrier,String,feature_baseline,"categorical, 38 codes (native HGBR category)"
+carrier_name,String,label_only,""
+airport,String,feature_iteration2,"categorical, 420 codes (TargetEncoder)"
+airport_name,String,label_only,""
+quarter,Int8,feature_baseline,calendar
+is_peak_travel_month,Boolean,feature_baseline,"calendar flag (VI-VIII, XII)"
+is_covid_period,Boolean,feature_baseline,calendar flag (III 2020-XII 2021)
+arr_flights,Int64,feature_baseline,"scheduled arrivals, known before the month (simulator input)"
+arr_del15,Int64,leakage,""
+delay_rate,Float64,target,arr_del15 / arr_flights
+carrier_ct,Float64,leakage,""
+weather_ct,Float64,leakage,""
+nas_ct,Float64,leakage,""
+security_ct,Float64,leakage,""
+late_aircraft_ct,Float64,leakage,""
+arr_cancelled,Int64,leakage,""
+arr_diverted,Int64,leakage,""
+arr_delay,Int64,leakage,""
+carrier_delay,Int64,leakage,""
+weather_delay,Int64,leakage,""
+nas_delay,Int64,leakage,""
+security_delay,Int64,leakage,""
+late_aircraft_delay,Int64,leakage,""
+operated_flights,Int64,leakage,""
+arr_delay_hours,Float64,leakage,""
+cancellation_rate,Float64,leakage,""
+diversion_rate,Float64,leakage,""
+avg_delay_minutes_per_delayed_flight,Float64,leakage,""
+avg_delay_minutes_per_operated_flight,Float64,leakage,""
+carrier_delay_share,Float64,leakage,""
+weather_delay_share,Float64,leakage,""
+nas_delay_share,Float64,leakage,""
+security_delay_share,Float64,leakage,""
+late_aircraft_delay_share,Float64,leakage,""
+dominant_delay_cause,String,leakage,""
+route_delay_rate_lag12,Float64,feature_iteration2,route delay_rate 12 months earlier
+route_delay_rate_prev12m,Float64,feature_iteration2,route delay_rate over months t-12..t-1 (flight-weighted)
+route_months_prev12m,Int64,feature_iteration2,months with data in t-12..t-1
+airport_delay_rate_prev12m,Float64,feature_iteration2,"airport delay_rate over t-12..t-1, all carriers"
+carrier_delay_rate_prev12m,Float64,feature_iteration2,"carrier delay_rate over t-12..t-1, whole network"
+airport_total_flights,"Decimal(precision=38, scale=0)",feature_iteration2,all carriers' arrivals at the airport that month
+carrier_share_at_airport,Float64,feature_iteration2,arr_flights / airport_total_flights
+is_nyc_airport,Boolean,feature_iteration2,"JFK, LGA, EWR"
+is_hub,Boolean,feature_iteration2,FAA large hub (32 airports)
+
+=== sample_determinism ===
+mode,threads,runs,distinct_samples,fingerprints
+multi_thread,8,3,1,285f1c8cacdc2219 285f1c8cacdc2219 285f1c8cacdc2219
+single_thread,1,3,1,285f1c8cacdc2219 285f1c8cacdc2219 285f1c8cacdc2219
+
+=== noise_by_flights_full_data ===
+flights_bin,rows,share_rows,mean_delay_rate,std_delay_rate,share_rate_0,share_rate_1,share_rate_0_or_1
+1-9,17664,0.0445,0.1946,0.2622,0.49,0.048,0.538
+10-29,30792,0.0775,0.1908,0.1376,0.0835,0.0,0.0835
+30-99,137612,0.3465,0.1942,0.1116,0.0096,0.0,0.0096
+100-499,159164,0.4008,0.2042,0.092,0.0003,0.0,0.0003
+500+,51879,0.1306,0.1952,0.0811,0.0,0.0,0.0
+
+=== split_80_20 ===
+set,rows,rows_ge_30_flights
+train,80000,70261
+test,20000,17621
+
+=== ablation ===
+key,step,train_rows,test_rows,n_features,MAE,R2,note
+baseline,Iteracja 1: baseline,80000,20000,7,0.0659,0.2964,"cechy kalendarzowe + carrier + arr_flights, pełny test"
+baseline_on_a,"Baseline, test ≥30 lotów",80000,17621,7,0.0573,0.4109,"ten sam model, test przefiltrowany"
+a,+A: filtr ≥30 lotów,70261,17621,7,0.0558,0.4364,"baseline cechy, trening ≥30"
+b_only,+B bez A (kontrola),80000,20000,17,0.0618,0.3727,"nowe cechy, pełny zbiór"
+ab,"+A+B: historia, ruch, lotnisko",70261,17621,17,0.051,0.5276,TargetEncoder(airport) + 9 cech z zadania 1
+abc,+A+B+C: strojenie (CV 3×),70261,17621,17,0.0497,0.5477,RandomizedSearchCV tylko na treningu
+
+=== tuning_params ===
+param,default,tuned
+learning_rate,0.1,0.1
+max_leaf_nodes,31,31
+min_samples_leaf,20,100
+l2_regularization,0.0,1.0
+max_iter,300,600
+"cv_MAE (3-fold, train)","",0.0511
+search_seconds,"",17.67
+
+=== metrics_by_flight_bin ===
+flights_bin,n_test,baseline_MAE,baseline_R2,final_MAE,final_R2
+1-9,878,0.1894,-0.0035,0.186,0.0428
+10-29,1501,0.0947,0.1642,0.092,0.2006
+30-99,6924,0.0701,0.3347,0.0629,0.4613
+100-499,7972,0.0519,0.4707,0.0442,0.6127
+500+,2725,0.0408,0.5494,0.0325,0.7181
+
+=== covid_impact_baseline ===
+period,n_test,mean_delay_rate,MAE,R2
+covid III 2020-XII 2021,1972,0.1342,0.0576,0.3742
+poza covid,18028,0.2051,0.0669,0.2598
+
+=== covid_impact_final ===
+period,n_test,mean_delay_rate,MAE,R2
+covid III 2020-XII 2021,1593,0.1323,0.0414,0.6193
+poza covid,16028,0.2062,0.0506,0.518
+
+=== permutation_importance_final ===
+feature,mae_increase,std
+route_delay_rate_prev12m,0.02076,0.00019
+is_peak_travel_month,0.01033,0.00027
+year,0.01,0.00026
+month,0.00938,0.00017
+carrier,0.00838,0.00018
+carrier_delay_rate_prev12m,0.00304,0.00007
+is_covid_period,0.00246,0.00009
+airport,0.0009,0.00001
+route_delay_rate_lag12,0.00077,0.00006
+route_months_prev12m,0.00041,0.00005
+arr_flights,0.00034,0.00005
+airport_delay_rate_prev12m,0.00033,0.00004
+carrier_share_at_airport,0.00019,0.00004
+airport_total_flights,0.00018,0.00001
+is_nyc_airport,0.00003,0.0
+quarter,0.0,0.0
+is_hub,-0.0,0.0
+
+=== temporal_holdout ===
+model,train_years,test_years,train_rows,test_rows,MAE,R2
+baseline (cechy iteracji 1),2003-2022,2023-2025,77999,9883,0.0706,0.1216
+model końcowy (A+B+C),2003-2022,2023-2025,77999,9883,0.065,0.2597
+
+=== simulator_examples ===
+carrier,airport,year,month,planned_flights,pred_delay_rate,baseline_delay_rate,route_prev12m,expected_delayed_flights,latency_ms
+DL,ATL,2025,7,2000,0.2382,0.2698,0.1476,476.4,25.4
+DL,ATL,2025,2,2000,0.1201,0.1529,0.1476,240.3,26.7
+B6,JFK,2025,7,1200,0.3057,0.3237,0.2453,366.8,25.3
+AA,ORD,2025,12,1500,0.1754,0.2412,0.224,263.1,24.3
+WN,LAS,2025,3,2500,0.1823,0.1966,0.2025,455.8,25.0
+UA,EWR,2025,7,1800,0.2694,0.2772,0.2037,485.0,23.3
+AS,SEA,2025,10,1500,0.1308,0.1642,0.1992,196.3,24.7

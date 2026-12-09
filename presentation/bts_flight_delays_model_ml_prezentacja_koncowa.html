@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BTS Flight Delays — Model ML i prezentacja końcowa</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.75);
+      --bg-card-hover: rgba(31, 41, 55, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(59, 130, 246, 0.3);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-indigo: #6366f1;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-purple: #a855f7;
+      --shadow-glow: 0 0 25px rgba(59, 130, 246, 0.15);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html.light {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --bg-card-hover: rgba(241, 245, 249, 0.95);
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-highlight: rgba(37, 99, 235, 0.3);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-cyan: #0891b2;
+      --accent-indigo: #4f46e5;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-emerald: #059669;
+      --accent-purple: #9333ea;
+      --shadow-glow: 0 10px 25px rgba(37, 99, 235, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Top Navigation Header */
+    header {
+      height: 64px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: #ffffff;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-highlight);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Main Container & Layout */
+    main {
+      margin-top: 64px;
+      margin-bottom: 40px;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .slides-wrapper {
+      width: 100%;
+      max-width: 1320px;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Slide Header */
+    .slide-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .slide-subtitle {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slide-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    /* Modern Grid & Tile Layout */
+    .grid-layout {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(12, 1fr);
+    }
+
+    .tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(16px);
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tile:hover {
+      border-color: var(--border-highlight);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .tile-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tile-title .icon {
+      color: var(--accent-blue);
+    }
+
+    /* Typography & Components inside Tiles */
+    p.text-body {
+      font-size: 0.925rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1;
+      margin: 0.5rem 0;
+      color: var(--text-main);
+      background: linear-gradient(135deg, var(--text-main), var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .tag-blue {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--accent-blue);
+    }
+
+    .tag-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+    }
+
+    .tag-rose {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--accent-rose);
+    }
+
+    .tag-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+    }
+
+    .tag-purple {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--accent-purple);
+    }
+
+    /* Tables */
+    .data-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    table.data-table th {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.75rem 1rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table.data-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Custom List styling */
+    .custom-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .custom-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .custom-list li strong {
+      color: var(--text-main);
+    }
+
+    .bullet-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      margin-top: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    /* Chart Containers */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+
+    /* Timeline / Lifecycle Steps */
+    .lifecycle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .step-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      padding: 1.25rem;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .step-number {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    .step-card.active-step {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.05);
+    }
+
+    /* Grid Overview Modal */
+    .overview-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(16px);
+      z-index: 100;
+      display: none;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .overview-overlay.active {
+      display: block;
+    }
+
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1320px;
+      margin: 0 auto 2rem auto;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .overview-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .overview-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-3px);
+    }
+
+    .overview-card-number {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .overview-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Progress bar */
+    .progress-bar-container {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 50;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+      width: 11.11%;
+      transition: width 0.3s ease;
+    }
+
+    /* Utilities */
+    .col-12 {
+      grid-column: span 12;
+    }
+
+    .col-8 {
+      grid-column: span 8;
+    }
+
+    .col-6 {
+      grid-column: span 6;
+    }
+
+    .col-4 {
+      grid-column: span 4;
+    }
+
+    .col-3 {
+      grid-column: span 3;
+    }
+
+    @media (max-width: 1024px) {
+
+      .col-8,
+      .col-6,
+      .col-4,
+      .col-3 {
+        grid-column: span 12;
+      }
+
+      .slide-title {
+        font-size: 1.6rem;
+      }
+    }
+
+    /* Print & Export PDF Styling */
+    @media print {
+
+      header,
+      .progress-bar-container,
+      .nav-controls {
+        display: none !important;
+      }
+
+      body {
+        background: white !important;
+        color: black !important;
+      }
+
+      main {
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+
+      .slide {
+        display: block !important;
+        page-break-after: always;
+        break-after: page;
+        opacity: 1 !important;
+        transform: none !important;
+        padding: 2rem 0;
+      }
+
+      .tile {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+      }
+
+      .metric-value {
+        -webkit-text-fill-color: #000 !important;
+        color: #000 !important;
+      }
+
+      p.text-body,
+      .custom-list li,
+      table.data-table td {
+        color: #333 !important;
+      }
+
+      table.data-table th {
+        background: #f0f0f0 !important;
+        color: #000 !important;
+      }
+    }
+    table.wrap-table td {
+      overflow-wrap: anywhere;
+      font-size: 0.8rem;
+    }
+
+    img.figure {
+      display: block;
+      width: 100%;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 0.4rem;
+    }
+
+    @media print {
+      img.figure {
+        break-inside: avoid;
+      }
+    }
+    .note {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .code-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      white-space: pre;
+      overflow-x: auto;
+      color: var(--text-main);
+    }
+
+    .code-box .muted {
+      color: var(--text-muted);
+    }
+
+    html.light .code-box {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 9.5rem 1fr 5rem;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.7rem 0;
+      font-size: 0.88rem;
+    }
+
+    .bar-track {
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 6px;
+      height: 24px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    .bar-value {
+      font-family: var(--font-mono);
+      text-align: right;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .mini-card {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .mini-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      line-height: 1.5;
+    }
+
+    @media print {
+      .bar-track,
+      .bar-fill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .code-box {
+        background: #f5f5f5 !important;
+        color: #000 !important;
+      }
+    }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    @media (max-width: 1024px) { .col-7, .col-5 { grid-column: span 12; } }
+    .speaker {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.1rem 0.45rem;
+    }
+    ol.custom-list { padding-left: 0; }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">Milestone 3</span>
+      <span>BTS Flight Delays Engine</span>
+    </div>
+
+    <div class="nav-controls">
+      <button class="btn" id="btn-overview" title="Przegląd slajdów (Grid)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
+          </path>
+        </svg>
+        Siatka
+      </button>
+
+      <button class="btn" id="btn-theme" title="Przełącz tryb jasny/ciemny">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+          </path>
+        </svg>
+      </button>
+
+      <button class="btn" onclick="window.print()" title="Eksportuj do PDF / Drukuj">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+          </path>
+        </svg>
+        PDF
+      </button>
+
+      <div style="height: 20px; width: 1px; background: var(--border-color); margin: 0 0.5rem;"></div>
+
+      <button class="btn" id="btn-prev" title="Poprzedni slajd (Strzałka w lewo)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M15 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+
+      <span class="slide-counter" id="slide-counter">1 / 14</span>
+
+      <button class="btn btn-primary" id="btn-next" title="Następny slajd (Strzałka w prawo / Spacja)">
+        <span>Dalej</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+
+  <main>
+    <div class="slides-wrapper">
+
+      <!-- SLAJD 1: Cel -->
+      <section class="slide active" data-slide="1" data-title="Cel projektu">
+        <div class="slide-header">
+          <div class="slide-subtitle">01. Cel projektu <span class="speaker">Osoba 1</span></div>
+          <h1 class="slide-title">Ile lotów będzie opóźnionych w przyszłym miesiącu?</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-12">
+            <div class="lifecycle-grid">
+              <div class="step-card">
+                <div class="step-number">M1 · DUCKDB</div>
+                <strong>Profilowanie i anomalie</strong>
+                <p class="text-body" style="margin-top:0.5rem;">398 233 wierszy, audyt SQL</p>
+              </div>
+              <div class="step-card">
+                <div class="step-number">M2 · POLARS + PYARROW</div>
+                <strong>Czyszczenie i lakehouse</strong>
+                <p class="text-body" style="margin-top:0.5rem;">10 reguł, partycje <span class="mono">carrier=XX/</span></p>
+              </div>
+              <div class="step-card active-step">
+                <div class="step-number">M3 · DUCKDB</div>
+                <strong>Macierz cech</strong>
+                <p class="text-body" style="margin-top:0.5rem;">historia trasy, próbka 100 tys.</p>
+              </div>
+              <div class="step-card active-step">
+                <div class="step-number">M3 · SCIKIT-LEARN</div>
+                <strong>Model i symulator</strong>
+                <p class="text-body" style="margin-top:0.5rem;">2 iteracje, demo w Streamlit</p>
+              </div>
+            </div>
+          </div>
+          <div class="tile col-6">
+            <div class="tile-title"><span>Problem</span><span class="tag tag-blue">regresja</span></div>
+            <p class="text-body">Dla pary <strong>przewoźnik – lotnisko docelowe</strong> i miesiąca przewidujemy
+              <span class="mono">delay_rate</span>: odsetek przylotów opóźnionych o co najmniej 15 minut.</p>
+            <p class="text-body">Kto z tego korzysta: linia planuje rezerwę załóg i samolotów, lotnisko obsadę bramek,
+              pasażer wybiera połączenie.</p>
+            <div class="code-box" style="margin-top:0.5rem;">delay_rate = arr_del15 / arr_flights</div>
+          </div>
+          <div class="tile col-3">
+            <div class="metric-label">Iteracja 1 → 2: R²</div>
+            <div class="metric-value">0,30 → 0,55</div>
+            <span class="tag tag-emerald">+0,25</span>
+            <p class="text-body" style="margin-top:0.75rem;">baseline vs model końcowy, zbiór testowy</p>
+          </div>
+          <div class="tile col-3">
+            <div class="metric-label">Błąd bezwzględny (MAE)</div>
+            <div class="metric-value">6,6 → 5,0</div>
+            <span class="tag tag-emerald">punktu proc.</span>
+            <p class="text-body" style="margin-top:0.75rem;">średnia pomyłka w odsetku opóźnionych lotów</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 2: Dane i profilowanie -->
+      <section class="slide" data-slide="2" data-title="Dane i profilowanie (M1)">
+        <div class="slide-header">
+          <div class="slide-subtitle">02. Dane · Milestone 1 <span class="speaker">Osoba 1</span></div>
+          <h1 class="slide-title">23 lata opóźnień w USA, jawne dane rządowe</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-4">
+            <div class="tile-title"><span>Zbiór BTS Airline Delay Cause</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <tbody>
+                  <tr><td>Wiersze (surowe)</td><td class="mono">398 233</td></tr>
+                  <tr><td>Okres</td><td class="mono">2003-06 – 2025-01</td></tr>
+                  <tr><td>Lotniska / przewoźnicy</td><td class="mono">420 / 38</td></tr>
+                  <tr><td>Ziarno</td><td>przewoźnik × lotnisko × miesiąc</td></tr>
+                  <tr><td>Licencja</td><td>Public Domain (US DOT / BTS)</td></tr>
+                  <tr><td>Dane osobowe</td><td>brak (agregaty)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>Skala problemu</span></div>
+            <div class="metric-value">27,6 mln h</div>
+            <p class="text-body">łącznych opóźnień przylotów. Największe przyczyny:</p>
+            <div class="bar-row"><span>spóźniony samolot</span><div class="bar-track"><div class="bar-fill" style="width:38.4%;background:var(--accent-blue);"></div></div><span class="bar-value">38,4%</span></div>
+            <div class="bar-row"><span>przewoźnik</span><div class="bar-track"><div class="bar-fill" style="width:31.4%;background:var(--accent-indigo);"></div></div><span class="bar-value">31,4%</span></div>
+            <div class="bar-row"><span>przestrzeń (NAS)</span><div class="bar-track"><div class="bar-fill" style="width:24.6%;background:var(--accent-cyan);"></div></div><span class="bar-value">24,6%</span></div>
+            <div class="bar-row"><span>pogoda</span><div class="bar-track"><div class="bar-fill" style="width:5.4%;background:var(--accent-amber);"></div></div><span class="bar-value">5,4%</span></div>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>Anomalie z profilowania SQL</span></div>
+            <ul class="custom-list">
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>82% wierszy</strong> ma ułamkowe zliczenia przyczyn (BTS dzieli lot między przyczyny).</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>657 pustych miesięcy</strong> i 293 bez <span class="mono">arr_del15</span>.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>270 miesięcy</strong> ze 100% odwołanych lotów.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-rose);"></div><div><strong>Ograniczenie:</strong> brak pojedynczych lotów, godzin i pogody. Model widzi tylko miesiące.</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 3: Czyszczenie i lakehouse -->
+      <section class="slide" data-slide="3" data-title="Czyszczenie i lakehouse (M2)">
+        <div class="slide-header">
+          <div class="slide-subtitle">03. Milestone 2 <span class="speaker">Osoba 1</span></div>
+          <h1 class="slide-title">Czyste dane w partycjach <span class="mono" style="font-size:1.6rem;">carrier=XX/</span></h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-4">
+            <div class="tile-title"><span>Lejek czyszczenia (Polars)</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <tbody>
+                  <tr><td>Surowe CSV</td><td class="mono">398 233</td></tr>
+                  <tr><td>6 reguł biznesowych</td><td class="mono">−962</td></tr>
+                  <tr><td>4 reguły telemetryczne</td><td class="mono">−160</td></tr>
+                  <tr><td><strong>Do modelu</strong></td><td class="mono"><strong>397 111</strong> (99,72%)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note" style="margin-top:0.75rem;">Np. ujemne minuty opóźnienia, miesiące bez żadnego odbytego lotu,
+              ponad 24 h opóźnienia na lot.</p>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>Lakehouse</span><span class="tag tag-blue">Parquet + Snappy</span></div>
+            <div class="code-box">data/partitioned/bts_by_carrier/
+├── carrier=AA/…parquet
+├── carrier=DL/…parquet
+└── …   <span class="muted"># 38 katalogów, 35 MB</span></div>
+            <p class="text-body" style="margin-top:0.75rem;">18 cech pochodnych, m.in. <span class="mono">delay_rate</span>,
+              <span class="mono">is_covid_period</span>, <span class="mono">season</span>.</p>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>Benchmark A/B</span></div>
+            <ul class="custom-list">
+              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>−92% czytanych danych</strong> dla zapytania o DL (3,97 → 0,32 MB).</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>50× danych:</strong> 335 → 40 ms (DuckDB, zimny cache).</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-blue);"></div><div><strong>Wykorzystanie w M3:</strong> symulator czyta historię trasy z jednej partycji przewoźnika.</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 4: Macierz cech -->
+      <section class="slide" data-slide="4" data-title="Macierz cech">
+        <div class="slide-header">
+          <div class="slide-subtitle">04. Ekstrakcja macierzy cech <span class="speaker">Osoba 1</span></div>
+          <h1 class="slide-title">Cechy liczone w DuckDB na całym zbiorze, dopiero potem próbka</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-7">
+            <div class="tile-title"><span>Historia trasy po indeksie miesiąca</span><span class="tag tag-blue">src/modeling.py</span></div>
+            <div class="code-box">SELECT ...,
+  SUM(arr_del15) OVER w / SUM(arr_flights) OVER w  AS route_delay_rate_prev12m
+FROM read_parquet('bts_by_carrier/*/*.parquet', hive_partitioning = true)
+WINDOW w AS (PARTITION BY carrier, airport ORDER BY month_idx
+             <span style="color:var(--accent-amber);">RANGE BETWEEN 12 PRECEDING AND 1 PRECEDING</span>)
+<span class="muted">-- month_idx = year*12 + month - 1</span>
+
+USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
+            <p class="text-body" style="margin-top:0.75rem;"><strong>RANGE, a nie ROWS:</strong> trasa z przerwą w lotach
+              nie może sięgnąć dalej niż 12 miesięcy kalendarzowych. Okno kończy się na t−1, więc cecha nie zna wyniku
+              przewidywanego miesiąca.</p>
+          </div>
+          <div class="tile col-5">
+            <div class="tile-title"><span>10 nowych cech</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table wrap-table">
+                <tbody>
+                  <tr><td><span class="tag tag-blue">trasa</span></td><td>delay_rate sprzed roku; średnia z 12 mies.; liczba miesięcy z lotami</td></tr>
+                  <tr><td><span class="tag tag-purple">kontekst</span></td><td>historia 12 mies. lotniska (wszyscy przewoźnicy) i przewoźnika (cała sieć)</td></tr>
+                  <tr><td><span class="tag tag-amber">ruch</span></td><td>loty na lotnisku w miesiącu, udział przewoźnika</td></tr>
+                  <tr><td><span class="tag tag-emerald">flagi</span></td><td>NYC (JFK, LGA, EWR), 32 duże huby FAA</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="mini-grid" style="margin-top:1rem;">
+              <div class="mini-card"><span class="mono">397 111 → 100 000</span><p>Cała macierz w ~2 s, próbka 12,5 MB Parquet (47 kolumn).</p></div>
+              <div class="mini-card"><span class="mono">8 wątków × 3 przebiegi</span><p>Zawsze ta sama próbka (hash kluczy <span class="mono">285f1c8c…</span>).</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 5: Wyciek i podział -->
+      <section class="slide" data-slide="5" data-title="Wyciek danych i podział">
+        <div class="slide-header">
+          <div class="slide-subtitle">05. Data leakage i podział 80/20 <span class="speaker">Osoba 1</span></div>
+          <h1 class="slide-title">27 kolumn nie może trafić do modelu</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-6">
+            <div class="tile-title"><span>Odpowiednik <span class="mono">total_amount</span> w BTS</span><span class="tag tag-rose">LEAKAGE_COLUMNS</span></div>
+            <p class="text-body">Wszystko, co mierzy się <strong>po zakończeniu miesiąca</strong>: <span class="mono">arr_del15</span>,
+              <span class="mono">arr_delay</span>, liczby i minuty z 5 przyczyn, odwołania, przekierowania, wszystkie
+              <span class="mono">*_rate</span> i <span class="mono">*_share</span>, <span class="mono">dominant_delay_cause</span>.</p>
+            <div class="code-box">def assert_no_leakage(X):
+    leaked = set(X.columns) &amp; set(LEAKAGE_COLUMNS)
+    assert not leaked, f"Data leakage: {leaked}"
+<span class="muted"># wywoływane w każdym fit() i evaluate()</span></div>
+            <p class="note" style="margin-top:0.75rem;"><span class="mono">arr_flights</span> zostaje: to liczba
+              <em>zaplanowanych</em> przylotów, znana przed miesiącem i podawana w symulatorze.</p>
+          </div>
+          <div class="tile col-6">
+            <div class="tile-title"><span>Role 47 kolumn próbki</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Rola</th><th>Kolumny</th><th>Przykład</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="tag tag-emerald">cel</span></td><td class="mono">1</td><td class="mono">delay_rate</td></tr>
+                  <tr><td><span class="tag tag-blue">cechy iteracji 1</span></td><td class="mono">7</td><td class="mono">year, month, carrier, arr_flights</td></tr>
+                  <tr><td><span class="tag tag-purple">cechy iteracji 2</span></td><td class="mono">+10</td><td class="mono">airport, route_*_prev12m</td></tr>
+                  <tr><td><span class="tag tag-rose">wyciek</span></td><td class="mono">26</td><td class="mono">arr_del15, arr_delay, …</td></tr>
+                  <tr><td><span class="tag tag-amber">klucze / etykiety</span></td><td class="mono">3</td><td class="mono">month_idx, *_name</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="mini-grid" style="margin-top:1rem;">
+              <div class="mini-card"><span class="mono">80 000 / 20 000</span><p>train / test, <span class="mono">random_state=42</span>, jeden podział dla wszystkich iteracji.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 6: Iteracja 1 -->
+      <section class="slide" data-slide="6" data-title="Iteracja 1: baseline">
+        <div class="slide-header">
+          <div class="slide-subtitle">06. Iteracja 1 – model bazowy <span class="speaker">Osoba 2</span></div>
+          <h1 class="slide-title">Kalendarz i przewoźnik wyjaśniają tylko 30% zmienności</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-5">
+            <div class="tile-title"><span>Konfiguracja</span><span class="tag tag-blue">HistGradientBoostingRegressor</span></div>
+            <ul class="custom-list">
+              <li><div class="bullet-dot"></div><div><strong>Cechy (7):</strong> <span class="mono">year, month, quarter, is_peak_travel_month, is_covid_period, carrier, arr_flights</span></div></li>
+              <li><div class="bullet-dot"></div><div><strong>carrier</strong> jako natywna kategoria HGBR (38 kodów).</div></li>
+              <li><div class="bullet-dot"></div><div><strong>Cel:</strong> <span class="mono">delay_rate</span> (0–1), metryki na 20 000 wierszy testowych.</div></li>
+            </ul>
+          </div>
+          <div class="tile col-3">
+            <div class="metric-label">MAE</div>
+            <div class="metric-value">0,0659</div>
+            <span class="tag tag-amber">6,6 pp</span>
+            <p class="text-body" style="margin-top:0.75rem;">przy średnim delay_rate 19,8%</p>
+          </div>
+          <div class="tile col-4">
+            <div class="metric-label">R²</div>
+            <div class="metric-value">0,296</div>
+            <span class="tag tag-amber">odpowiednik 0,35 z NYC Taxi</span>
+            <p class="text-body" style="margin-top:0.75rem;">Dlaczego tak mało? Dwie hipotezy do sprawdzenia:</p>
+          </div>
+          <div class="tile col-6">
+            <div class="tile-title"><span>Hipoteza 1: szum celu</span></div>
+            <p class="text-body">Odsetek z 3 lotów może wynosić tylko 0, ⅓, ⅔ albo 1. Taki wiersz to w dużej mierze los, nie sygnał
+              (jak napiwek 0,00 USD przy płatności gotówką).</p>
+          </div>
+          <div class="tile col-6">
+            <div class="tile-title"><span>Hipoteza 2: model nie zna miejsca</span></div>
+            <p class="text-body">Baseline nie wie, na jakie lotnisko leci samolot ani jak ta trasa radziła sobie ostatnio.
+              Newark (27% opóźnień) i małe lotnisko regionalne wyglądają dla niego tak samo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 7: Diagnoza szumu -->
+      <section class="slide" data-slide="7" data-title="Diagnoza: szum">
+        <div class="slide-header">
+          <div class="slide-subtitle">07. Diagnoza iteracji 1 <span class="speaker">Osoba 2</span></div>
+          <h1 class="slide-title">Poniżej 30 lotów reszty rozjeżdżają się na cały zakres</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-7">
+            <img class="figure" src="figures/m3_residuals_baseline.png" alt="Reszty modelu bazowego względem liczby lotów">
+          </div>
+          <div class="tile col-5">
+            <div class="tile-title"><span>Szum celu, cały zbiór (397 tys.)</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Loty</th><th>Wiersze</th><th>delay_rate = 0 lub 1</th><th>Odch. std.</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">1–9</td><td class="mono">4,5%</td><td class="mono" style="color:var(--accent-rose);">53,8%</td><td class="mono">0,262</td></tr>
+                  <tr><td class="mono">10–29</td><td class="mono">7,8%</td><td class="mono">8,4%</td><td class="mono">0,138</td></tr>
+                  <tr><td class="mono">30–99</td><td class="mono">34,7%</td><td class="mono">1,0%</td><td class="mono">0,112</td></tr>
+                  <tr><td class="mono">100–499</td><td class="mono">40,1%</td><td class="mono">0,03%</td><td class="mono">0,092</td></tr>
+                  <tr><td class="mono">500+</td><td class="mono">13,1%</td><td class="mono">0%</td><td class="mono">0,081</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-body" style="margin-top:1rem;">Ten sam baseline oceniony tylko na miesiącach z ≥ 30 lotami:
+              <strong>R² 0,296 → 0,411</strong> bez ponownego treningu. Na 1–9 lotach R² ≈ 0.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 8: Diagnoza COVID -->
+      <section class="slide" data-slide="8" data-title="Diagnoza: COVID">
+        <div class="slide-header">
+          <div class="slide-subtitle">08. Diagnoza iteracji 1 <span class="speaker">Osoba 2</span></div>
+          <h1 class="slide-title">COVID obniżył poziom opóźnień, ale nie psuje modelu</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-7">
+            <img class="figure" src="figures/m3_covid_yearly.png" alt="Udział opóźnionych lotów w latach">
+          </div>
+          <div class="tile col-5">
+            <div class="tile-title"><span>Baseline na zbiorze testowym</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Okres</th><th>Wiersze</th><th>Śr. delay_rate</th><th>MAE</th><th>R²</th></tr></thead>
+                <tbody>
+                  <tr><td>III 2020 – XII 2021</td><td class="mono">1 972</td><td class="mono">13,4%</td><td class="mono">0,058</td><td class="mono">0,374</td></tr>
+                  <tr><td>poza COVID</td><td class="mono">18 028</td><td class="mono">20,5%</td><td class="mono">0,067</td><td class="mono">0,260</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="custom-list" style="margin-top:1rem;">
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>Puste niebo:</strong> w 2020 r. odsetek opóźnień spadł do najniższego poziomu w danych.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div>Flaga <span class="mono">is_covid_period</span> z M2 łapie tę zmianę poziomu, więc błąd w okresie COVID jest nawet mniejszy.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-blue);"></div><div><strong>Wniosek:</strong> głównym problemem jest szum i brak kontekstu miejsca, nie pandemia.</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 9: Iteracja 2 -->
+      <section class="slide" data-slide="9" data-title="Iteracja 2: ulepszenia">
+        <div class="slide-header">
+          <div class="slide-subtitle">09. Iteracja 2 – ulepszenie modelu <span class="speaker">Osoba 2</span></div>
+          <h1 class="slide-title">Trzy zmiany: mniej szumu, lepszy sygnał, strojenie</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-4">
+            <div class="tile-title"><span>A · Filtr szumu</span><span class="tag tag-amber">≥ 30 lotów</span></div>
+            <p class="text-body">Trening i test tylko na miesiącach z co najmniej 30 przylotami. Odpada 12% wierszy, czyli te,
+              w których odsetek jest losowy.</p>
+            <p class="note">Odpowiednik odfiltrowania płatności gotówką (<span class="mono">payment_type != 1</span>).</p>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>B · Inżynieria cech</span><span class="tag tag-blue">+10 cech</span></div>
+            <p class="text-body">Historia trasy, lotniska i przewoźnika, ruch na lotnisku, flagi NYC i hubów (slajd 4).</p>
+            <p class="text-body"><span class="mono">airport</span> przez <strong>TargetEncoder</strong>: 420 kodów, a HGBR
+              przyjmuje najwyżej 255 kategorii. Encoder liczy średnią celu w 5-krotnym cross-fittingu, więc wiersz nie widzi
+              własnego wyniku.</p>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>C · Hiperparametry</span><span class="tag tag-purple">opcjonalnie</span></div>
+            <p class="text-body"><span class="mono">RandomizedSearchCV</span>: 12 kandydatów × 3 foldy,
+              <strong>tylko na zbiorze treningowym</strong> (18 s).</p>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Parametr</th><th>Domyślnie</th><th>Wybrany</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">min_samples_leaf</td><td class="mono">20</td><td class="mono">100</td></tr>
+                  <tr><td class="mono">l2_regularization</td><td class="mono">0</td><td class="mono">1,0</td></tr>
+                  <tr><td class="mono">max_iter</td><td class="mono">300</td><td class="mono">600</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note" style="margin-top:0.5rem;">Silniejsza regularyzacja: większe liście i kara L2.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 10: Ablacja -->
+      <section class="slide" data-slide="10" data-title="Iteracja 1 vs 2">
+        <div class="slide-header">
+          <div class="slide-subtitle">10. Tabela porównawcza i ablacja <span class="speaker">Osoba 2</span></div>
+          <h1 class="slide-title">Każdy krok poprawia wynik, najwięcej daje historia trasy</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-6">
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Krok</th><th>Test</th><th>MAE</th><th>R²</th></tr></thead>
+                <tbody>
+                  <tr><td>Iteracja 1: baseline</td><td class="mono">20 000</td><td class="mono">0,0659</td><td class="mono">0,296</td></tr>
+                  <tr><td>Baseline, test ≥ 30 lotów</td><td class="mono">17 621</td><td class="mono">0,0573</td><td class="mono">0,411</td></tr>
+                  <tr><td>+A: trening ≥ 30 lotów</td><td class="mono">17 621</td><td class="mono">0,0558</td><td class="mono">0,436</td></tr>
+                  <tr><td>+A+B: nowe cechy</td><td class="mono">17 621</td><td class="mono">0,0510</td><td class="mono">0,528</td></tr>
+                  <tr style="background:rgba(16,185,129,0.08);"><td><strong>+A+B+C: strojenie</strong></td><td class="mono">17 621</td><td class="mono"><strong>0,0497</strong></td><td class="mono"><strong>0,548</strong></td></tr>
+                  <tr><td class="note">kontrola: +B bez A</td><td class="mono">20 000</td><td class="mono">0,0618</td><td class="mono">0,373</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-body" style="margin-top:1rem;"><strong>Uczciwe porównanie:</strong> filtr A zmienia też zbiór testowy,
+              dlatego baseline liczymy drugi raz na tym samym, przefiltrowanym teście. Zysk iteracji 2:
+              <strong>R² 0,411 → 0,548</strong>, MAE −13%.</p>
+          </div>
+          <div class="tile col-6">
+            <img class="figure" src="figures/m3_ablation.png" alt="Ablacja: MAE i R2 dla kolejnych kroków">
+            <p class="note" style="margin-top:0.5rem;">Wiersz kontrolny (żółty): nowe cechy pomagają same, ale bez filtra szum
+              małych miesięcy nadal ogranicza R².</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 11: Co działa -->
+      <section class="slide" data-slide="11" data-title="Skąd poprawa">
+        <div class="slide-header">
+          <div class="slide-subtitle">11. Ewaluacja modelu końcowego <span class="speaker">Osoba 2</span></div>
+          <h1 class="slide-title">Ostatnie 12 miesięcy trasy to najsilniejszy sygnał</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-5">
+            <img class="figure" src="figures/m3_permutation_importance.png" alt="Permutation importance">
+          </div>
+          <div class="tile col-7">
+            <div class="tile-title"><span>MAE / R² wg liczby lotów (ten sam test)</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Loty</th><th>Wiersze</th><th>Baseline R²</th><th>Końcowy R²</th><th>Końcowy MAE</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">30–99</td><td class="mono">6 924</td><td class="mono">0,335</td><td class="mono">0,461</td><td class="mono">0,063</td></tr>
+                  <tr><td class="mono">100–499</td><td class="mono">7 972</td><td class="mono">0,471</td><td class="mono">0,613</td><td class="mono">0,044</td></tr>
+                  <tr><td class="mono">500+</td><td class="mono">2 725</td><td class="mono">0,549</td><td class="mono">0,718</td><td class="mono">0,033</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tile-title" style="margin-top:1.25rem;"><span>Test w czasie: trening 2003–2022, test 2023–2025</span><span class="tag tag-amber">sprawdzian</span></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Model</th><th>MAE</th><th>R²</th></tr></thead>
+                <tbody>
+                  <tr><td>baseline</td><td class="mono">0,0706</td><td class="mono">0,122</td></tr>
+                  <tr><td>końcowy (A+B+C)</td><td class="mono">0,0650</td><td class="mono">0,260</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note" style="margin-top:0.5rem;">Losowy podział jest optymistyczny: rok i miesiąc pozwalają uczyć się
+              ogólnokrajowych wstrząsów z innych tras w tym samym miesiącu. Na przyszłych latach R² spada, ale model końcowy
+              nadal jest 2× lepszy od bazowego.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 12: Symulator i demo -->
+      <section class="slide" data-slide="12" data-title="Symulator i live demo">
+        <div class="slide-header">
+          <div class="slide-subtitle">12. Symulator i live demo <span class="speaker">Osoba 3</span></div>
+          <h1 class="slide-title">Predykcja dla nowego miesiąca w ~50 ms</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-5">
+            <div class="tile-title"><span>Funkcja symulująca</span><span class="tag tag-blue">src/simulator.py</span></div>
+            <div class="code-box">predict_delay("DL", "ATL", 2025, 7, 2000)
+<span class="muted"># →</span>
+{ "delay_rate": 0.238,
+  "expected_delayed_flights": 476.4,
+  "baseline_delay_rate": 0.270,
+  "features": {...},   <span class="muted"># 17 cech</span>
+  "notes": [...] }</div>
+            <ol class="custom-list" style="margin-top:1rem;">
+              <li><div class="bullet-dot"></div><div>Historia trasy z lakehouse: <span class="mono">WHERE carrier = ?</span> czyta jedną partycję.</div></li>
+              <li><div class="bullet-dot"></div><div>Te same cechy co w SQL treningu (60 losowych wierszy: 0 różnic).</div></li>
+              <li><div class="bullet-dot"></div><div>Model z <span class="mono">joblib</span>: encodery + HGBR w jednym pipeline.</div></li>
+            </ol>
+            <div class="code-box" style="margin-top:1rem;">uv run bts-demo   <span class="muted"># http://localhost:8501</span></div>
+          </div>
+          <div class="tile col-7">
+            <img class="figure" src="demo_screenshots/01_dl_atl_lipiec_2025_gora.jpg" alt="Aplikacja Streamlit: symulator">
+            <p class="note" style="margin-top:0.5rem;">Plan B, gdyby demo na żywo zawiodło. Dane kończą się w I 2025, więc
+              dla późniejszych miesięcy aplikacja pokazuje, skąd wzięła historię.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 13: AI -->
+      <section class="slide" data-slide="13" data-title="Wykorzystanie AI">
+        <div class="slide-header">
+          <div class="slide-subtitle">13. Wykorzystanie GenAI <span class="speaker">Osoba 3</span></div>
+          <h1 class="slide-title">AI pisało kod, my sprawdzaliśmy liczby</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-12">
+            <div class="lifecycle-grid">
+              <div class="step-card">
+                <div class="step-number">1 · PLAN</div>
+                <p class="text-body" style="margin-top:0.25rem;">Podział M3 na 3 zadania z ustalonymi interfejsami (schemat próbki, sygnatura <span class="mono">predict_delay</span>).</p>
+              </div>
+              <div class="step-card">
+                <div class="step-number">2 · KOD</div>
+                <p class="text-body" style="margin-top:0.25rem;">Claude Code (Anthropic) napisał moduły <span class="mono">src/</span>, notatnik 03 i aplikację.</p>
+              </div>
+              <div class="step-card">
+                <div class="step-number">3 · WERYFIKACJA</div>
+                <p class="text-body" style="margin-top:0.25rem;">Testy: zgodność cech SQL i symulatora, powtarzalność próbki, asercja wycieku, ręczny test aplikacji.</p>
+              </div>
+              <div class="step-card">
+                <div class="step-number">4 · PREZENTACJA</div>
+                <p class="text-body" style="margin-top:0.25rem;">Slajdy z surowego pliku <span class="mono">ml_results.txt</span>, jak w M1 i M2.</p>
+              </div>
+            </div>
+          </div>
+          <div class="tile col-6">
+            <div class="tile-title"><span>Prompt</span><span class="tag tag-amber">pełna treść: presentation/ai_prompts_m3.md</span></div>
+            <div class="code-box" style="white-space:pre-wrap; border-color:var(--border-highlight);">[plan podziału na 3 zadania + treść Milestone 3 z Moodle]
+zrób te 3 zadania, potem zrób końcową prezentację. Robimy teraz już milestone 3</div>
+          </div>
+          <div class="tile col-6">
+            <div class="tile-title"><span>Co AI wyłapało, a co my</span></div>
+            <ul class="custom-list">
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div>Błąd w zapytaniu: niejednoznaczna kolumna <span class="mono">carrier</span> w złączeniu (DuckDB).</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div>Zły fallback w symulatorze: brał ruch z 2024 r. dla zapytań o 2010 r.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div>Test w czasie dodany, bo losowy podział zawyżał R².</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLAJD 14: Wnioski -->
+      <section class="slide" data-slide="14" data-title="Wnioski">
+        <div class="slide-header">
+          <div class="slide-subtitle">14. Podsumowanie <span class="speaker">Osoba 3</span></div>
+          <h1 class="slide-title">Wnioski, ograniczenia i trudności</h1>
+        </div>
+        <div class="grid-layout">
+          <div class="tile col-4">
+            <div class="tile-title"><span>Wnioski</span></div>
+            <ul class="custom-list">
+              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>Jakość celu ważniejsza niż model:</strong> filtr 30 lotów to najtańsza poprawa.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>Historia bije kalendarz:</strong> R² 0,30 → 0,55, MAE 6,6 → 5,0 pp.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>Lakehouse działa w praktyce:</strong> symulator czyta jedną partycję przewoźnika.</div></li>
+            </ul>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>Ograniczenia</span></div>
+            <ul class="custom-list">
+              <li><div class="bullet-dot" style="background:var(--accent-rose);"></div><div>Miesięczne agregaty, bez pogody i rozkładów: burzy ani awarii IT model nie przewidzi.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-rose);"></div><div>Na nowych latach R² 0,26: model przewiduje typowy miesiąc, nie incydent.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-rose);"></div><div>Etyka z M1: opóźnienie na lotnisku to nie zawsze wina przewoźnika.</div></li>
+            </ul>
+          </div>
+          <div class="tile col-4">
+            <div class="tile-title"><span>Co było trudne</span></div>
+            <ul class="custom-list">
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>Okna czasowe:</strong> RANGE po indeksie miesiąca zamiast ROWS i liczenie przed próbkowaniem.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>420 lotnisk</strong> ponad limit 255 kategorii HGBR.</div></li>
+              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>Dane do I 2025:</strong> symulator potrzebował reguł zastępczych dla przyszłych miesięcy.</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="overview-overlay" id="overview-modal">
+    <div class="overview-header">
+      <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">Przegląd slajdów prezentacji</h2>
+      <button class="btn" id="btn-close-overview">Zamknij (ESC)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid-container"></div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 1;
+
+    const slideCounter = document.getElementById('slide-counter');
+    const progressFill = document.getElementById('progress-fill');
+    const overviewModal = document.getElementById('overview-modal');
+    const overviewGridContainer = document.getElementById('overview-grid-container');
+
+    slides.forEach((slide, idx) => {
+      const card = document.createElement('div');
+      card.className = 'overview-card';
+      card.innerHTML = `
+        <div class="overview-card-number">SLAJD ${String(idx + 1).padStart(2, '0')}</div>
+        <div class="overview-card-title">${slide.dataset.title}</div>
+      `;
+      card.addEventListener('click', () => {
+        goToSlide(idx + 1);
+        closeOverview();
+      });
+      overviewGridContainer.appendChild(card);
+    });
+
+    function updateSlide() {
+      slides.forEach((s, i) => s.classList.toggle('active', i + 1 === currentSlide));
+      slideCounter.textContent = `${currentSlide} / ${totalSlides}`;
+      progressFill.style.width = `${(currentSlide / totalSlides) * 100}%`;
+    }
+
+    function goToSlide(n) {
+      if (n >= 1 && n <= totalSlides) {
+        currentSlide = n;
+        updateSlide();
+      }
+    }
+
+    const openOverview = () => overviewModal.classList.add('active');
+    const closeOverview = () => overviewModal.classList.remove('active');
+
+    document.getElementById('btn-next').addEventListener('click', () => goToSlide(currentSlide + 1));
+    document.getElementById('btn-prev').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('btn-overview').addEventListener('click', openOverview);
+    document.getElementById('btn-close-overview').addEventListener('click', closeOverview);
+    document.getElementById('btn-theme').addEventListener('click', () => document.documentElement.classList.toggle('light'));
+
+    window.addEventListener('keydown', (e) => {
+      const overviewOpen = overviewModal.classList.contains('active');
+      if ((e.key === 'ArrowRight' || e.key === ' ') && !overviewOpen) goToSlide(currentSlide + 1);
+      else if (e.key === 'ArrowLeft' && !overviewOpen) goToSlide(currentSlide - 1);
+      else if (e.key === 'Escape') closeOverview();
+    });
+
+    updateSlide();
+  </script>
+</body>
+
+</html>

@@ -228,3 +228,10 @@ data/
 
 
 .DS_Store
+
+# Milestone 3: trained model artifacts (rebuild with: uv run train-bts-model)
+models/
+
+# Local tooling & internal speaker notes
+.claude/
+presentation/m3_plan_wystapienia.md

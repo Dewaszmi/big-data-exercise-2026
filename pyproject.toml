@@ -13,6 +13,7 @@ dependencies = [
     "ipykernel",
     "matplotlib",
     "seaborn",
+    "streamlit>=1.68.0",
 ]
 
 [project.scripts]
@@ -20,6 +21,9 @@ download-bts-data = "src.download_data:main"
 profile-bts-data = "src.profiling:main"
 clean-bts-data = "src.cleaning:main"
 export-m2-results-from-notebook = "src.export_m2_from_notebook:main"
+build-bts-features = "src.modeling:main"
+train-bts-model = "src.training:main"
+bts-demo = "src.demo:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -27,3 +31,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]
+
+[dependency-groups]
+dev = [
+    "nbconvert>=7.17.2",
+]
