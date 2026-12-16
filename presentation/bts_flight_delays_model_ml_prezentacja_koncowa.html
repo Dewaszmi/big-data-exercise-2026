@@ -1008,13 +1008,11 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
           <div class="tile col-4">
             <div class="metric-label">R²</div>
             <div class="metric-value">0,296</div>
-            <span class="tag tag-amber">odpowiednik 0,35 z NYC Taxi</span>
             <p class="text-body" style="margin-top:0.75rem;">0 = zgadywanie średniej, 1 = ideał; tłumaczy ~30% różnic. Dlaczego tak mało?</p>
           </div>
           <div class="tile col-6">
             <div class="tile-title"><span>Hipoteza 1: szum celu</span></div>
-            <p class="text-body">Odsetek z 3 lotów może wynosić tylko 0, ⅓, ⅔ albo 1. Taki wiersz to w dużej mierze los, nie sygnał
-              (jak napiwek 0,00 USD przy płatności gotówką).</p>
+            <p class="text-body">Odsetek z 3 lotów może wynosić tylko 0, ⅓, ⅔ albo 1. Taki wiersz to w dużej mierze los, nie sygnał.</p>
           </div>
           <div class="tile col-6">
             <div class="tile-title"><span>Hipoteza 2: model nie zna miejsca</span></div>
@@ -1092,33 +1090,31 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
         </div>
         <div class="grid-layout">
           <div class="tile col-4">
-            <div class="tile-title"><span>A · Filtr szumu</span><span class="tag tag-amber">≥ 30 lotów</span></div>
-            <p class="text-body">Trening i test tylko na miesiącach z co najmniej 30 przylotami. Odpada 12% wierszy, czyli te,
-              w których odsetek jest losowy.</p>
-            <p class="note">Odpowiednik odfiltrowania płatności gotówką (<span class="mono">payment_type != 1</span>).</p>
+            <div class="tile-title"><span>A · Mniej szumu</span><span class="tag tag-amber">≥ 30 lotów</span></div>
+            <p class="text-body">Uczymy i testujemy model tylko na miesiącach z co najmniej 30 przylotami.</p>
+            <p class="text-body">Przy mniejszej liczbie lotów odsetek opóźnień to głównie przypadek. Odpada 12% wierszy.</p>
           </div>
           <div class="tile col-4">
-            <div class="tile-title"><span>B · Inżynieria cech</span><span class="tag tag-blue">+10 cech</span></div>
-            <p class="text-body">Historia trasy, lotniska i przewoźnika, ruch na lotnisku, flagi NYC i hubów (slajd 4).</p>
-            <p class="text-body"><span class="mono">airport</span> przez <strong>TargetEncoder</strong>: 420 kodów, a HGBR
-              przyjmuje najwyżej 255 kategorii. Encoder liczy średnią celu w 5-krotnym cross-fittingu, więc wiersz nie widzi
-              własnego wyniku.</p>
+            <div class="tile-title"><span>B · Nowe cechy</span><span class="tag tag-blue">+10 cech</span></div>
+            <p class="text-body">Model wie już, jak trasa, lotnisko i przewoźnik radziły sobie <strong>przez ostatnie 12 miesięcy</strong>,
+              jak duży jest ruch i czy to duże lotnisko.</p>
+            <p class="text-body">Kod lotniska zamieniamy na jego średni odsetek opóźnień
+              (<span class="mono">TargetEncoder</span>). Wiersz nie widzi przy tym własnego wyniku.</p>
           </div>
           <div class="tile col-4">
-            <div class="tile-title"><span>C · Hiperparametry</span><span class="tag tag-purple">opcjonalnie</span></div>
-            <p class="text-body"><span class="mono">RandomizedSearchCV</span>: 12 kandydatów × 3 foldy,
-              <strong>tylko na zbiorze treningowym</strong> (18 s).</p>
+            <div class="tile-title"><span>C · Strojenie</span><span class="tag tag-purple">opcjonalnie</span></div>
+            <p class="text-body">Z 12 losowych zestawów ustawień wybraliśmy najlepszy, <strong>tylko na danych treningowych</strong>.</p>
             <div class="data-table-wrapper">
               <table class="data-table">
-                <thead><tr><th>Parametr</th><th>Domyślnie</th><th>Wybrany</th></tr></thead>
+                <thead><tr><th>Ustawienie</th><th>Było</th><th>Jest</th></tr></thead>
                 <tbody>
-                  <tr><td class="mono">min_samples_leaf</td><td class="mono">20</td><td class="mono">100</td></tr>
-                  <tr><td class="mono">l2_regularization</td><td class="mono">0</td><td class="mono">1,0</td></tr>
-                  <tr><td class="mono">max_iter</td><td class="mono">300</td><td class="mono">600</td></tr>
+                  <tr><td>Min. wierszy w liściu</td><td class="mono">20</td><td class="mono">100</td></tr>
+                  <tr><td>Kara L2</td><td class="mono">0</td><td class="mono">1,0</td></tr>
+                  <tr><td>Liczba drzew</td><td class="mono">300</td><td class="mono">600</td></tr>
                 </tbody>
               </table>
             </div>
-            <p class="note" style="margin-top:0.5rem;">Większe liście (<span class="mono">min_samples_leaf</span>) i kara L2 ograniczają przeuczenie; <span class="mono">max_iter</span> to liczba drzew.</p>
+            <p class="note" style="margin-top:0.5rem;">Dwa pierwsze chronią przed uczeniem się danych na pamięć.</p>
           </div>
         </div>
       </section>

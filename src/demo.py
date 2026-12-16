@@ -8,7 +8,9 @@ def main() -> None:
     from streamlit.web import cli as stcli
 
     app = Path(__file__).with_name("demo_app.py")
-    sys.argv = ["streamlit", "run", str(app), *sys.argv[1:]]
+    # Clean look for the live demo: no "Deploy" button, one calm accent colour
+    look = ["--client.toolbarMode=minimal", "--theme.base=light", "--theme.primaryColor=#1f4e79"]
+    sys.argv = ["streamlit", "run", str(app), *look, *sys.argv[1:]]
     sys.exit(stcli.main())
 
 
