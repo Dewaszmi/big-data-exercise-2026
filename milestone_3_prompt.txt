@@ -1,0 +1,1 @@
+Na podstawie załączonego pliku txt z surowymi wynikami modelu ML (macierz cech, iteracje modelu, diagnoza, ablacja, test w czasie, symulator) oraz notatnika Jupyter przygotuj prezentację HTML, z możliwością eksportu do PDF.

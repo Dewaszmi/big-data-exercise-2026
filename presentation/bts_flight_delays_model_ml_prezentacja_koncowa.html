@@ -758,7 +758,7 @@
         </svg>
       </button>
 
-      <span class="slide-counter" id="slide-counter">1 / 14</span>
+      <span class="slide-counter" id="slide-counter">1 / 11</span>
 
       <button class="btn btn-primary" id="btn-next" title="Następny slajd (Strzałka w prawo / Spacja)">
         <span>Dalej</span>
@@ -819,13 +819,13 @@
             <div class="metric-label">Iteracja 1 → 2: R²</div>
             <div class="metric-value">0,30 → 0,55</div>
             <span class="tag tag-emerald">+0,25</span>
-            <p class="text-body" style="margin-top:0.75rem;">baseline vs model końcowy, zbiór testowy</p>
+            <p class="text-body" style="margin-top:0.75rem;">0 = zgadywanie średniej, 1 = ideał; model tłumaczy 55% różnic między trasami (zamiast 30%)</p>
           </div>
           <div class="tile col-3">
             <div class="metric-label">Błąd bezwzględny (MAE)</div>
             <div class="metric-value">6,6 → 5,0</div>
             <span class="tag tag-emerald">punktu proc.</span>
-            <p class="text-body" style="margin-top:0.75rem;">średnia pomyłka w odsetku opóźnionych lotów</p>
+            <p class="text-body" style="margin-top:0.75rem;">średnia pomyłka na trasie w miesiącu (np. typuje 25% zamiast 20%)</p>
           </div>
         </div>
       </section>
@@ -1015,13 +1015,13 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
             <div class="metric-label">MAE</div>
             <div class="metric-value">0,0659</div>
             <span class="tag tag-amber">6,6 pp</span>
-            <p class="text-body" style="margin-top:0.75rem;">przy średnim delay_rate 19,8%</p>
+            <p class="text-body" style="margin-top:0.75rem;">średnia pomyłka na 1 trasie w miesiącu (przy śr. 19,8%)</p>
           </div>
           <div class="tile col-4">
             <div class="metric-label">R²</div>
             <div class="metric-value">0,296</div>
             <span class="tag tag-amber">odpowiednik 0,35 z NYC Taxi</span>
-            <p class="text-body" style="margin-top:0.75rem;">Dlaczego tak mało? Dwie hipotezy do sprawdzenia:</p>
+            <p class="text-body" style="margin-top:0.75rem;">0 = zgadywanie średniej, 1 = ideał; tłumaczy ~30% różnic. Dlaczego tak mało?</p>
           </div>
           <div class="tile col-6">
             <div class="tile-title"><span>Hipoteza 1: szum celu</span></div>
@@ -1130,7 +1130,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
                 </tbody>
               </table>
             </div>
-            <p class="note" style="margin-top:0.5rem;">Silniejsza regularyzacja: większe liście i kara L2.</p>
+            <p class="note" style="margin-top:0.5rem;">Większe liście (<span class="mono">min_samples_leaf</span>) i kara L2 ograniczają przeuczenie; <span class="mono">max_iter</span> to liczba drzew.</p>
           </div>
         </div>
       </section>
@@ -1203,114 +1203,6 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
             <p class="note" style="margin-top:0.5rem;">Losowy podział jest optymistyczny: rok i miesiąc pozwalają uczyć się
               ogólnokrajowych wstrząsów z innych tras w tym samym miesiącu. Na przyszłych latach R² spada, ale model końcowy
               nadal jest 2× lepszy od bazowego.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLAJD 12: Symulator i demo -->
-      <section class="slide" data-slide="12" data-title="Symulator i live demo">
-        <div class="slide-header">
-          <div class="slide-subtitle">12. Symulator i live demo <span class="speaker">Osoba 3</span></div>
-          <h1 class="slide-title">Predykcja dla nowego miesiąca w ~50 ms</h1>
-        </div>
-        <div class="grid-layout">
-          <div class="tile col-5">
-            <div class="tile-title"><span>Funkcja symulująca</span><span class="tag tag-blue">src/simulator.py</span></div>
-            <div class="code-box">predict_delay("DL", "ATL", 2025, 7, 2000)
-<span class="muted"># →</span>
-{ "delay_rate": 0.238,
-  "expected_delayed_flights": 476.4,
-  "baseline_delay_rate": 0.270,
-  "features": {...},   <span class="muted"># 17 cech</span>
-  "notes": [...] }</div>
-            <ol class="custom-list" style="margin-top:1rem;">
-              <li><div class="bullet-dot"></div><div>Historia trasy z lakehouse: <span class="mono">WHERE carrier = ?</span> czyta jedną partycję.</div></li>
-              <li><div class="bullet-dot"></div><div>Te same cechy co w SQL treningu (60 losowych wierszy: 0 różnic).</div></li>
-              <li><div class="bullet-dot"></div><div>Model z <span class="mono">joblib</span>: encodery + HGBR w jednym pipeline.</div></li>
-            </ol>
-            <div class="code-box" style="margin-top:1rem;">uv run bts-demo   <span class="muted"># http://localhost:8501</span></div>
-          </div>
-          <div class="tile col-7">
-            <img class="figure" src="demo_screenshots/01_dl_atl_lipiec_2025_gora.jpg" alt="Aplikacja Streamlit: symulator">
-            <p class="note" style="margin-top:0.5rem;">Plan B, gdyby demo na żywo zawiodło. Dane kończą się w I 2025, więc
-              dla późniejszych miesięcy aplikacja pokazuje, skąd wzięła historię.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLAJD 13: AI -->
-      <section class="slide" data-slide="13" data-title="Wykorzystanie AI">
-        <div class="slide-header">
-          <div class="slide-subtitle">13. Wykorzystanie GenAI <span class="speaker">Osoba 3</span></div>
-          <h1 class="slide-title">AI pisało kod, my sprawdzaliśmy liczby</h1>
-        </div>
-        <div class="grid-layout">
-          <div class="tile col-12">
-            <div class="lifecycle-grid">
-              <div class="step-card">
-                <div class="step-number">1 · PLAN</div>
-                <p class="text-body" style="margin-top:0.25rem;">Podział M3 na 3 zadania z ustalonymi interfejsami (schemat próbki, sygnatura <span class="mono">predict_delay</span>).</p>
-              </div>
-              <div class="step-card">
-                <div class="step-number">2 · KOD</div>
-                <p class="text-body" style="margin-top:0.25rem;">Claude Code (Anthropic) napisał moduły <span class="mono">src/</span>, notatnik 03 i aplikację.</p>
-              </div>
-              <div class="step-card">
-                <div class="step-number">3 · WERYFIKACJA</div>
-                <p class="text-body" style="margin-top:0.25rem;">Testy: zgodność cech SQL i symulatora, powtarzalność próbki, asercja wycieku, ręczny test aplikacji.</p>
-              </div>
-              <div class="step-card">
-                <div class="step-number">4 · PREZENTACJA</div>
-                <p class="text-body" style="margin-top:0.25rem;">Slajdy z surowego pliku <span class="mono">ml_results.txt</span>, jak w M1 i M2.</p>
-              </div>
-            </div>
-          </div>
-          <div class="tile col-6">
-            <div class="tile-title"><span>Prompt</span><span class="tag tag-amber">pełna treść: presentation/ai_prompts_m3.md</span></div>
-            <div class="code-box" style="white-space:pre-wrap; border-color:var(--border-highlight);">[plan podziału na 3 zadania + treść Milestone 3 z Moodle]
-zrób te 3 zadania, potem zrób końcową prezentację. Robimy teraz już milestone 3</div>
-          </div>
-          <div class="tile col-6">
-            <div class="tile-title"><span>Co AI wyłapało, a co my</span></div>
-            <ul class="custom-list">
-              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div>Błąd w zapytaniu: niejednoznaczna kolumna <span class="mono">carrier</span> w złączeniu (DuckDB).</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div>Zły fallback w symulatorze: brał ruch z 2024 r. dla zapytań o 2010 r.</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div>Test w czasie dodany, bo losowy podział zawyżał R².</div></li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLAJD 14: Wnioski -->
-      <section class="slide" data-slide="14" data-title="Wnioski">
-        <div class="slide-header">
-          <div class="slide-subtitle">14. Podsumowanie <span class="speaker">Osoba 3</span></div>
-          <h1 class="slide-title">Wnioski, ograniczenia i trudności</h1>
-        </div>
-        <div class="grid-layout">
-          <div class="tile col-4">
-            <div class="tile-title"><span>Wnioski</span></div>
-            <ul class="custom-list">
-              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>Jakość celu ważniejsza niż model:</strong> filtr 30 lotów to najtańsza poprawa.</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>Historia bije kalendarz:</strong> R² 0,30 → 0,55, MAE 6,6 → 5,0 pp.</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-emerald);"></div><div><strong>Lakehouse działa w praktyce:</strong> symulator czyta jedną partycję przewoźnika.</div></li>
-            </ul>
-          </div>
-          <div class="tile col-4">
-            <div class="tile-title"><span>Ograniczenia</span></div>
-            <ul class="custom-list">
-              <li><div class="bullet-dot" style="background:var(--accent-rose);"></div><div>Miesięczne agregaty, bez pogody i rozkładów: burzy ani awarii IT model nie przewidzi.</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-rose);"></div><div>Na nowych latach R² 0,26: model przewiduje typowy miesiąc, nie incydent.</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-rose);"></div><div>Etyka z M1: opóźnienie na lotnisku to nie zawsze wina przewoźnika.</div></li>
-            </ul>
-          </div>
-          <div class="tile col-4">
-            <div class="tile-title"><span>Co było trudne</span></div>
-            <ul class="custom-list">
-              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>Okna czasowe:</strong> RANGE po indeksie miesiąca zamiast ROWS i liczenie przed próbkowaniem.</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>420 lotnisk</strong> ponad limit 255 kategorii HGBR.</div></li>
-              <li><div class="bullet-dot" style="background:var(--accent-amber);"></div><div><strong>Dane do I 2025:</strong> symulator potrzebował reguł zastępczych dla przyszłych miesięcy.</div></li>
-            </ul>
           </div>
         </div>
       </section>
