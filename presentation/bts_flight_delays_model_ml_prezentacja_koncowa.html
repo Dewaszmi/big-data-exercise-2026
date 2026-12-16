@@ -700,17 +700,6 @@
     .col-7 { grid-column: span 7; }
     .col-5 { grid-column: span 5; }
     @media (max-width: 1024px) { .col-7, .col-5 { grid-column: span 12; } }
-    .speaker {
-      margin-left: auto;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
-      text-transform: none;
-      color: var(--text-muted);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 0.1rem 0.45rem;
-    }
     ol.custom-list { padding-left: 0; }
   </style>
 </head>
@@ -779,7 +768,7 @@
       <!-- SLAJD 1: Cel -->
       <section class="slide active" data-slide="1" data-title="Cel projektu">
         <div class="slide-header">
-          <div class="slide-subtitle">01. Cel projektu <span class="speaker">Osoba 1</span></div>
+          <div class="slide-subtitle">01. Cel projektu</div>
           <h1 class="slide-title">Ile lotów będzie opóźnionych w przyszłym miesiącu?</h1>
         </div>
         <div class="grid-layout">
@@ -833,7 +822,7 @@
       <!-- SLAJD 2: Dane i profilowanie -->
       <section class="slide" data-slide="2" data-title="Dane i profilowanie (M1)">
         <div class="slide-header">
-          <div class="slide-subtitle">02. Dane · Milestone 1 <span class="speaker">Osoba 1</span></div>
+          <div class="slide-subtitle">02. Dane · Milestone 1</div>
           <h1 class="slide-title">23 lata opóźnień w USA, jawne dane rządowe</h1>
         </div>
         <div class="grid-layout">
@@ -876,7 +865,7 @@
       <!-- SLAJD 3: Czyszczenie i lakehouse -->
       <section class="slide" data-slide="3" data-title="Czyszczenie i lakehouse (M2)">
         <div class="slide-header">
-          <div class="slide-subtitle">03. Milestone 2 <span class="speaker">Osoba 1</span></div>
+          <div class="slide-subtitle">03. Milestone 2</div>
           <h1 class="slide-title">Czyste dane w partycjach <span class="mono" style="font-size:1.6rem;">carrier=XX/</span></h1>
         </div>
         <div class="grid-layout">
@@ -918,7 +907,7 @@
       <!-- SLAJD 4: Macierz cech -->
       <section class="slide" data-slide="4" data-title="Macierz cech">
         <div class="slide-header">
-          <div class="slide-subtitle">04. Ekstrakcja macierzy cech <span class="speaker">Osoba 1</span></div>
+          <div class="slide-subtitle">04. Ekstrakcja macierzy cech</div>
           <h1 class="slide-title">Cechy liczone w DuckDB na całym zbiorze, dopiero potem próbka</h1>
         </div>
         <div class="grid-layout">
@@ -950,7 +939,6 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
             </div>
             <div class="mini-grid" style="margin-top:1rem;">
               <div class="mini-card"><span class="mono">397 111 → 100 000</span><p>Cała macierz w ~2 s, próbka 12,5 MB Parquet (47 kolumn).</p></div>
-              <div class="mini-card"><span class="mono">8 wątków × 3 przebiegi</span><p>Zawsze ta sama próbka (hash kluczy <span class="mono">285f1c8c…</span>).</p></div>
             </div>
           </div>
         </div>
@@ -959,7 +947,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <!-- SLAJD 5: Wyciek i podział -->
       <section class="slide" data-slide="5" data-title="Wyciek danych i podział">
         <div class="slide-header">
-          <div class="slide-subtitle">05. Data leakage i podział 80/20 <span class="speaker">Osoba 1</span></div>
+          <div class="slide-subtitle">05. Data leakage i podział 80/20</div>
           <h1 class="slide-title">27 kolumn nie może trafić do modelu</h1>
         </div>
         <div class="grid-layout">
@@ -999,7 +987,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <!-- SLAJD 6: Iteracja 1 -->
       <section class="slide" data-slide="6" data-title="Iteracja 1: baseline">
         <div class="slide-header">
-          <div class="slide-subtitle">06. Iteracja 1 – model bazowy <span class="speaker">Osoba 2</span></div>
+          <div class="slide-subtitle">06. Iteracja 1 – model bazowy</div>
           <h1 class="slide-title">Kalendarz i przewoźnik wyjaśniają tylko 30% zmienności</h1>
         </div>
         <div class="grid-layout">
@@ -1039,7 +1027,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <!-- SLAJD 7: Diagnoza szumu -->
       <section class="slide" data-slide="7" data-title="Diagnoza: szum">
         <div class="slide-header">
-          <div class="slide-subtitle">07. Diagnoza iteracji 1 <span class="speaker">Osoba 2</span></div>
+          <div class="slide-subtitle">07. Diagnoza iteracji 1</div>
           <h1 class="slide-title">Poniżej 30 lotów reszty rozjeżdżają się na cały zakres</h1>
         </div>
         <div class="grid-layout">
@@ -1069,7 +1057,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <!-- SLAJD 8: Diagnoza COVID -->
       <section class="slide" data-slide="8" data-title="Diagnoza: COVID">
         <div class="slide-header">
-          <div class="slide-subtitle">08. Diagnoza iteracji 1 <span class="speaker">Osoba 2</span></div>
+          <div class="slide-subtitle">08. Diagnoza iteracji 1</div>
           <h1 class="slide-title">COVID obniżył poziom opóźnień, ale nie psuje modelu</h1>
         </div>
         <div class="grid-layout">
@@ -1099,7 +1087,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <!-- SLAJD 9: Iteracja 2 -->
       <section class="slide" data-slide="9" data-title="Iteracja 2: ulepszenia">
         <div class="slide-header">
-          <div class="slide-subtitle">09. Iteracja 2 – ulepszenie modelu <span class="speaker">Osoba 2</span></div>
+          <div class="slide-subtitle">09. Iteracja 2 – ulepszenie modelu</div>
           <h1 class="slide-title">Trzy zmiany: mniej szumu, lepszy sygnał, strojenie</h1>
         </div>
         <div class="grid-layout">
@@ -1138,7 +1126,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <!-- SLAJD 10: Ablacja -->
       <section class="slide" data-slide="10" data-title="Iteracja 1 vs 2">
         <div class="slide-header">
-          <div class="slide-subtitle">10. Tabela porównawcza i ablacja <span class="speaker">Osoba 2</span></div>
+          <div class="slide-subtitle">10. Tabela porównawcza i ablacja</div>
           <h1 class="slide-title">Każdy krok poprawia wynik, najwięcej daje historia trasy</h1>
         </div>
         <div class="grid-layout">
@@ -1171,7 +1159,7 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <!-- SLAJD 11: Co działa -->
       <section class="slide" data-slide="11" data-title="Skąd poprawa">
         <div class="slide-header">
-          <div class="slide-subtitle">11. Ewaluacja modelu końcowego <span class="speaker">Osoba 2</span></div>
+          <div class="slide-subtitle">11. Ewaluacja modelu końcowego</div>
           <h1 class="slide-title">Ostatnie 12 miesięcy trasy to najsilniejszy sygnał</h1>
         </div>
         <div class="grid-layout">
