@@ -988,36 +988,36 @@ USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)</div>
       <section class="slide" data-slide="6" data-title="Iteracja 1: baseline">
         <div class="slide-header">
           <div class="slide-subtitle">06. Iteracja 1 – model bazowy</div>
-          <h1 class="slide-title">Kalendarz i przewoźnik wyjaśniają tylko 30% zmienności</h1>
+          <h1 class="slide-title">Model bazowy wyjaśnia 30% różnic w odsetku opóźnień</h1>
         </div>
         <div class="grid-layout">
           <div class="tile col-5">
             <div class="tile-title"><span>Konfiguracja</span><span class="tag tag-blue">HistGradientBoostingRegressor</span></div>
             <ul class="custom-list">
-              <li><div class="bullet-dot"></div><div><strong>Cechy (7):</strong> <span class="mono">year, month, quarter, is_peak_travel_month, is_covid_period, carrier, arr_flights</span></div></li>
-              <li><div class="bullet-dot"></div><div><strong>carrier</strong> jako natywna kategoria HGBR (38 kodów).</div></li>
-              <li><div class="bullet-dot"></div><div><strong>Cel:</strong> <span class="mono">delay_rate</span> (0–1), metryki na 20 000 wierszy testowych.</div></li>
+              <li><div class="bullet-dot"></div><div><strong>7 cech:</strong> rok, miesiąc, kwartał, miesiąc szczytu podróży, okres COVID, przewoźnik, liczba lotów.</div></li>
+              <li><div class="bullet-dot"></div><div><strong>Przewidywana wartość:</strong> odsetek opóźnionych lotów (<span class="mono">delay_rate</span>).</div></li>
+              <li><div class="bullet-dot"></div><div><strong>Test:</strong> 20 000 wierszy, których model nie widział w treningu.</div></li>
             </ul>
           </div>
           <div class="tile col-3">
             <div class="metric-label">MAE</div>
             <div class="metric-value">0,0659</div>
             <span class="tag tag-amber">6,6 pp</span>
-            <p class="text-body" style="margin-top:0.75rem;">średnia pomyłka na 1 trasie w miesiącu (przy śr. 19,8%)</p>
+            <p class="text-body" style="margin-top:0.75rem;">Średni błąd prognozy. Średni odsetek opóźnień wynosi 19,8%.</p>
           </div>
           <div class="tile col-4">
             <div class="metric-label">R²</div>
             <div class="metric-value">0,296</div>
-            <p class="text-body" style="margin-top:0.75rem;">0 = zgadywanie średniej, 1 = ideał; tłumaczy ~30% różnic. Dlaczego tak mało?</p>
+            <p class="text-body" style="margin-top:0.75rem;">0 oznacza prognozę równą średniej, 1 oznacza prognozę bezbłędną.</p>
           </div>
           <div class="tile col-6">
-            <div class="tile-title"><span>Hipoteza 1: szum celu</span></div>
-            <p class="text-body">Odsetek z 3 lotów może wynosić tylko 0, ⅓, ⅔ albo 1. Taki wiersz to w dużej mierze los, nie sygnał.</p>
+            <div class="tile-title"><span>Źródło błędu 1: miesiące z małą liczbą lotów</span></div>
+            <p class="text-body">Przy 3 lotach w miesiącu jeden opóźniony lot zmienia wynik o 33 punkty procentowe. O&nbsp;wyniku decyduje wtedy głównie przypadek.</p>
           </div>
           <div class="tile col-6">
-            <div class="tile-title"><span>Hipoteza 2: model nie zna miejsca</span></div>
-            <p class="text-body">Baseline nie wie, na jakie lotnisko leci samolot ani jak ta trasa radziła sobie ostatnio.
-              Newark (27% opóźnień) i małe lotnisko regionalne wyglądają dla niego tak samo.</p>
+            <div class="tile-title"><span>Źródło błędu 2: model nie korzysta z informacji o lotnisku</span></div>
+            <p class="text-body">W iteracji 1 model nie otrzymuje lotniska docelowego ani wcześniejszych opóźnień na trasie.
+              Przy tym samym przewoźniku, miesiącu i liczbie lotów prognoza jest taka sama dla każdego lotniska.</p>
           </div>
         </div>
       </section>
